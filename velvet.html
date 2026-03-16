@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Velvet Crumb — Artisan Dessert Bakery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet"/>
+  <style>
+    /* ===== TOKENS ===== */
+    :root {
+      --ivory:    #FAF6F1;
+      --warm:     #F5EDE0;
+      --blush:    #E8C4B8;
+      --rose:     #C1736A;
+      --deep:     #8B3A30;
+      --espresso: #1C0F0A;
+      --gold:     #C9963A;
+      --gold-lt:  #E8C97A;
+      --muted:    #7A6258;
+      --white:    #FFFFFF;
+      --card:     #FFFCF9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--ivory);
+      color: var(--espresso);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ===== CURSOR ===== */
+    #cur {
+      width: 10px; height: 10px;
+      background: var(--rose);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0; z-index: 99999;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: transform .12s, background .3s;
+    }
+    #cur-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--rose);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0; z-index: 99998;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: all .4s ease;
+      opacity: .5;
+    }
+    body:hover #cur { opacity: 1; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; inset: 0 0 auto;
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 5rem;
+      transition: background .4s, backdrop-filter .4s, box-shadow .4s;
+    }
+    nav.scrolled {
+      background: rgba(250,246,241,.94);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 rgba(193,115,106,.12), 0 8px 40px rgba(28,15,10,.06);
+    }
+
+    .brand {
+      display: flex; flex-direction: column; line-height: 1;
+      text-decoration: none;
+    }
+    .brand-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.1rem;
+      background: linear-gradient(135deg, var(--deep), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: .02em;
+    }
+    .brand-sub {
+      font-size: .6rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--muted);
+      margin-top: .1rem; padding-left: 2px;
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.8rem; list-style: none;
+    }
+    .nav-links a {
+      font-size: .8rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--espresso);
+      text-decoration: none; position: relative;
+      transition: color .25s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 1px; background: var(--rose);
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-order {
+      font-size: .75rem; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--white) !important;
+      background: var(--espresso);
+      padding: .7rem 1.6rem; border-radius: 2px;
+      transition: background .25s !important;
+    }
+    .nav-order:hover { background: var(--rose) !important; color: var(--white) !important; }
+    .nav-order::after { display: none !important; }
+
+    /* ===== HERO ===== */
+    .hero {
+      height: 100vh; min-height: 700px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: center; padding: 8rem 4rem 5rem 5rem;
+      position: relative; z-index: 2;
+      background: var(--ivory);
+    }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: .7rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600;
+      margin-bottom: 2rem;
+      animation: fadeIn .8s ease both;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: block;
+      width: 40px; height: 1px; background: var(--gold);
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.8rem, 6vw, 6.5rem);
+      font-weight: 300; line-height: 1.04;
+      letter-spacing: -.01em;
+      margin-bottom: 1.8rem;
+      animation: fadeIn .8s .12s ease both;
+    }
+    .hero h1 em {
+      font-style: italic; font-weight: 600;
+      color: var(--rose);
+    }
+
+    .hero-desc {
+      font-size: 1rem; font-weight: 300;
+      line-height: 1.85; color: var(--muted);
+      max-width: 380px; margin-bottom: 3rem;
+      animation: fadeIn .8s .24s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1.2rem; flex-wrap: wrap;
+      animation: fadeIn .8s .36s ease both;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .75rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase;
+      text-decoration: none; cursor: none;
+      border: none; outline: none;
+      transition: all .28s cubic-bezier(.4,0,.2,1);
+    }
+    .btn-dark {
+      background: var(--espresso); color: var(--white);
+      padding: 1.05rem 2.4rem; border-radius: 2px;
+    }
+    .btn-dark:hover { background: var(--deep); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(28,15,10,.25); }
+    .btn-outline {
+      background: transparent; color: var(--espresso);
+      padding: 1rem 2.4rem; border-radius: 2px;
+      border: 1px solid rgba(28,15,10,.25);
+    }
+    .btn-outline:hover { border-color: var(--rose); color: var(--rose); transform: translateY(-2px); }
+    .btn-rose {
+      background: var(--rose); color: var(--white);
+      padding: 1.05rem 2.4rem; border-radius: 2px;
+    }
+    .btn-rose:hover { background: var(--deep); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(193,115,106,.35); }
+    .btn-gold {
+      background: var(--gold); color: var(--white);
+      padding: 1.05rem 2.4rem; border-radius: 2px;
+    }
+    .btn-gold:hover { background: #a87a28; transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem;
+      margin-top: 4rem; padding-top: 3rem;
+      border-top: 1px solid rgba(28,15,10,.08);
+      animation: fadeIn .8s .48s ease both;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem; font-weight: 600;
+      color: var(--rose); line-height: 1;
+    }
+    .stat-label {
+      font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); margin-top: .3rem; font-weight: 500;
+    }
+
+    .hero-right {
+      position: relative; overflow: hidden;
+    }
+    .hero-right img {
+      width: 100%; height: 100%; object-fit: cover;
+      animation: scaleIn 1.4s ease both;
+    }
+    @keyframes scaleIn { from { transform: scale(1.08); } to { transform: scale(1); } }
+    .hero-right::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--ivory) 0%, transparent 20%);
+    }
+
+    .hero-badge {
+      position: absolute; bottom: 3rem; left: -1.5rem; z-index: 3;
+      background: var(--espresso); color: var(--white);
+      padding: 1.2rem 1.8rem; border-radius: 4px;
+      font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      box-shadow: 0 20px 60px rgba(28,15,10,.25);
+      animation: slideUp .8s .6s ease both;
+    }
+    .hero-badge strong {
+      display: block; font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 600; letter-spacing: 0;
+      color: var(--gold-lt); margin-bottom: .2rem;
+    }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ===== MARQUEE ===== */
+    .ticker {
+      background: var(--espresso);
+      padding: .85rem 0; overflow: hidden;
+    }
+    .ticker-track {
+      display: flex; gap: 0;
+      animation: ticker 30s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      display: inline-flex; align-items: center; gap: 1.2rem;
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(255,255,255,.55); font-weight: 500; flex-shrink: 0;
+      padding: 0 2.5rem;
+    }
+    .ticker-gem { color: var(--gold); font-size: .5rem; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ===== SECTION SYSTEM ===== */
+    .section { padding: 8rem 5rem; position: relative; }
+    .section-sm { padding: 5rem 5rem; }
+
+    .eyebrow {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: .68rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600;
+      margin-bottom: 1.4rem;
+    }
+    .eyebrow::before {
+      content: ''; display: block;
+      width: 30px; height: 1px; background: var(--gold);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.8rem);
+      font-weight: 300; line-height: 1.1;
+      letter-spacing: -.01em;
+    }
+    .section-title em { font-style: italic; color: var(--rose); }
+    .section-title strong { font-weight: 600; }
+
+    .centered { text-align: center; }
+    .centered .eyebrow { justify-content: center; }
+    .centered .eyebrow::before { display: none; }
+    .centered .eyebrow::after {
+      content: ''; display: block;
+      width: 30px; height: 1px; background: var(--gold);
+    }
+
+    /* ===== ABOUT ===== */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: center;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .about-images {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.2rem;
+      position: relative;
+    }
+    .about-img {
+      border-radius: 4px; overflow: hidden;
+      position: relative;
+    }
+    .about-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .6s ease;
+      display: block;
+    }
+    .about-img:hover img { transform: scale(1.04); }
+    .about-img:nth-child(1) { grid-column: span 2; height: 280px; }
+    .about-img:nth-child(2) { height: 200px; }
+    .about-img:nth-child(3) { height: 200px; }
+
+    .about-tag {
+      position: absolute; bottom: 1rem; left: 1rem; z-index: 2;
+      background: rgba(28,15,10,.75); color: var(--white);
+      font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+      padding: .4rem .9rem; border-radius: 2px;
+      backdrop-filter: blur(10px);
+    }
+
+    .about-text { }
+    .about-text p {
+      font-size: .98rem; line-height: 1.9; color: var(--muted);
+      margin-bottom: 1.4rem; font-weight: 300;
+    }
+    .about-text p strong { color: var(--espresso); font-weight: 500; }
+    .about-features {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.2rem; margin: 2.5rem 0;
+    }
+    .af-item {
+      display: flex; align-items: flex-start; gap: .8rem;
+    }
+    .af-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--warm); display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+    .af-label { font-size: .82rem; font-weight: 500; color: var(--espresso); }
+    .af-sub { font-size: .75rem; color: var(--muted); margin-top: .2rem; font-weight: 300; }
+
+    /* ===== MENU ===== */
+    .menu-section { background: var(--warm); }
+
+    .menu-tabs {
+      display: flex; gap: .6rem; flex-wrap: wrap;
+      margin: 3rem 0 3rem;
+    }
+    .tab {
+      font-size: .72rem; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; padding: .65rem 1.5rem;
+      border: 1px solid rgba(28,15,10,.15); border-radius: 2px;
+      background: transparent; color: var(--muted);
+      cursor: none; transition: all .25s;
+      font-family: 'Jost', sans-serif;
+    }
+    .tab:hover, .tab.active {
+      background: var(--espresso); color: var(--white);
+      border-color: var(--espresso);
+    }
+
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem; max-width: 1300px; margin: 0 auto;
+    }
+
+    .menu-card {
+      background: var(--card);
+      border-radius: 4px; overflow: hidden;
+      box-shadow: 0 2px 20px rgba(28,15,10,.06);
+      transition: transform .35s ease, box-shadow .35s ease;
+      cursor: none; display: flex; flex-direction: column;
+    }
+    .menu-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(28,15,10,.12);
+    }
+
+    .menu-card-img {
+      height: 240px; overflow: hidden; position: relative;
+    }
+    .menu-card-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .6s ease;
+    }
+    .menu-card:hover .menu-card-img img { transform: scale(1.06); }
+
+    .card-ribbon {
+      position: absolute; top: 1rem; left: 1rem; z-index: 2;
+      font-size: .62rem; letter-spacing: .15em; text-transform: uppercase;
+      font-weight: 600; padding: .35rem .85rem; border-radius: 1px;
+    }
+    .ribbon-new { background: var(--gold); color: var(--white); }
+    .ribbon-best { background: var(--rose); color: var(--white); }
+    .ribbon-seasonal { background: var(--espresso); color: var(--gold-lt); }
+
+    .menu-card-body {
+      padding: 1.6rem 1.8rem 1.8rem; flex: 1;
+      display: flex; flex-direction: column;
+    }
+    .card-category {
+      font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: .6rem;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem; font-weight: 600;
+      line-height: 1.2; margin-bottom: .6rem;
+    }
+    .card-desc {
+      font-size: .85rem; line-height: 1.75;
+      color: var(--muted); font-weight: 300;
+      flex: 1; margin-bottom: 1.4rem;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(28,15,10,.07);
+    }
+    .card-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 600; color: var(--rose);
+    }
+    .card-stars {
+      display: flex; gap: 2px; align-items: center;
+    }
+    .card-stars span { font-size: .7rem; color: var(--gold); }
+    .card-rating { font-size: .75rem; color: var(--muted); margin-left: .4rem; }
+    .card-add-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--espresso); color: var(--white);
+      border: none; font-size: 1.1rem; cursor: none;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .25s, transform .25s;
+    }
+    .card-add-btn:hover { background: var(--rose); transform: rotate(90deg) scale(1.1); }
+
+    /* ===== SPECIALS ===== */
+    .specials-section { background: var(--espresso); color: var(--white); }
+    .specials-section .eyebrow { color: var(--gold); }
+    .specials-section .section-title { color: var(--white); }
+    .specials-section .section-title em { color: var(--gold-lt); }
+
+    .specials-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr;
+      gap: 2rem; margin-top: 4rem; max-width: 1200px; margin: 4rem auto 0;
+    }
+    .special-feature {
+      border-radius: 4px; overflow: hidden; position: relative;
+      min-height: 520px;
+    }
+    .special-feature img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+    .special-feature-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(28,15,10,.92) 0%, transparent 55%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 2.5rem;
+    }
+    .sf-tag {
+      display: inline-block;
+      font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+      font-weight: 700; padding: .35rem .9rem; border-radius: 1px;
+      background: var(--gold); color: var(--white);
+      margin-bottom: 1rem; align-self: flex-start;
+    }
+    .sf-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem; font-weight: 600; line-height: 1.15;
+      color: var(--white); margin-bottom: .8rem;
+    }
+    .sf-desc {
+      font-size: .88rem; line-height: 1.75;
+      color: rgba(255,255,255,.7); font-weight: 300;
+      margin-bottom: 1.5rem;
+    }
+    .sf-price {
+      display: flex; align-items: baseline; gap: .8rem; margin-bottom: 1.5rem;
+    }
+    .sf-price-new {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 600; color: var(--gold-lt);
+    }
+    .sf-price-old {
+      font-size: .9rem; color: rgba(255,255,255,.4);
+      text-decoration: line-through;
+    }
+    .sf-save {
+      font-size: .65rem; letter-spacing: .12em; text-transform: uppercase;
+      background: var(--rose); color: var(--white);
+      padding: .25rem .7rem; border-radius: 1px; font-weight: 700;
+    }
+
+    .special-stack { display: flex; flex-direction: column; gap: 1.4rem; }
+    .special-item {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px; overflow: hidden;
+      display: flex; height: 155px;
+      transition: background .25s;
+    }
+    .special-item:hover { background: rgba(255,255,255,.09); }
+    .special-item img {
+      width: 155px; height: 100%; object-fit: cover; flex-shrink: 0;
+    }
+    .special-item-body {
+      padding: 1.2rem 1.4rem;
+      display: flex; flex-direction: column; justify-content: center;
+      flex: 1;
+    }
+    .si-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-weight: 600; color: var(--white);
+      margin-bottom: .3rem;
+    }
+    .si-desc { font-size: .8rem; color: rgba(255,255,255,.55); font-weight: 300; margin-bottom: .7rem; }
+    .si-price-row { display: flex; align-items: center; gap: .6rem; }
+    .si-new { font-size: 1.05rem; font-weight: 600; color: var(--gold-lt); }
+    .si-old { font-size: .8rem; color: rgba(255,255,255,.3); text-decoration: line-through; }
+
+    /* ===== GALLERY ===== */
+    .gallery-section { background: var(--ivory); padding: 8rem 5rem; }
+    .gallery-intro { max-width: 520px; margin-bottom: 4rem; }
+
+    .gallery-mosaic {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: 260px 260px;
+      gap: 1.2rem; max-width: 1300px;
+    }
+    .gal-item {
+      overflow: hidden; border-radius: 4px; position: relative; cursor: none;
+    }
+    .gal-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .6s ease;
+    }
+    .gal-item:hover img { transform: scale(1.07); }
+    .gal-item::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(28,15,10,0);
+      transition: background .35s;
+    }
+    .gal-item:hover::after { background: rgba(28,15,10,.2); }
+
+    .gal-label {
+      position: absolute; inset: 0; z-index: 2;
+      display: flex; align-items: flex-end; padding: 1.2rem;
+      opacity: 0; transition: opacity .35s;
+    }
+    .gal-item:hover .gal-label { opacity: 1; }
+    .gal-label span {
+      font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+      font-weight: 600; color: var(--white);
+      background: rgba(28,15,10,.65); padding: .35rem .9rem;
+      border-radius: 1px; backdrop-filter: blur(6px);
+    }
+
+    .g1 { grid-column: span 5; grid-row: span 2; }
+    .g2 { grid-column: span 4; }
+    .g3 { grid-column: span 3; }
+    .g4 { grid-column: span 3; }
+    .g5 { grid-column: span 4; }
+
+    /* ===== PROCESS ===== */
+    .process-section { background: var(--warm); }
+    .process-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2rem; margin-top: 4rem; max-width: 1200px; margin: 4rem auto 0;
+    }
+    .process-step {
+      text-align: center; padding: 2.5rem 1.5rem;
+      background: var(--ivory); border-radius: 4px;
+      position: relative; overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .process-step:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(28,15,10,.08); }
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem; font-weight: 300; line-height: 1;
+      color: var(--blush); position: absolute; top: .5rem; right: 1rem;
+      opacity: .6;
+    }
+    .step-icon { font-size: 2.2rem; margin-bottom: 1.2rem; position: relative; z-index: 1; }
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 600; margin-bottom: .7rem;
+    }
+    .step-desc { font-size: .83rem; line-height: 1.75; color: var(--muted); font-weight: 300; }
+
+    /* ===== TESTIMONIALS ===== */
+    .testi-section { background: var(--ivory); }
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem; max-width: 1200px; margin: 4rem auto 0;
+    }
+    .testi-card {
+      background: var(--card); border-radius: 4px;
+      padding: 2.2rem; position: relative;
+      box-shadow: 0 2px 20px rgba(28,15,10,.05);
+      transition: transform .3s, box-shadow .3s;
+      border-top: 2px solid transparent;
+    }
+    .testi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 50px rgba(28,15,10,.1);
+      border-top-color: var(--rose);
+    }
+    .testi-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem; line-height: .7;
+      color: var(--blush); margin-bottom: 1rem;
+    }
+    .testi-text {
+      font-size: .92rem; line-height: 1.85;
+      color: var(--muted); font-weight: 300; font-style: italic;
+      margin-bottom: 2rem;
+    }
+    .testi-stars { display: flex; gap: 2px; margin-bottom: 1.5rem; }
+    .testi-stars span { color: var(--gold); font-size: .8rem; }
+    .testi-person { display: flex; align-items: center; gap: 1rem; }
+    .testi-avatar {
+      width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
+      background: var(--warm); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .testi-name { font-weight: 600; font-size: .9rem; }
+    .testi-loc { font-size: .75rem; color: var(--muted); font-weight: 300; }
+
+    /* ===== NEWSLETTER ===== */
+    .newsletter {
+      background: var(--rose);
+      padding: 6rem 5rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .newsletter::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .newsletter h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300; color: var(--white);
+      margin-bottom: .8rem; position: relative;
+    }
+    .newsletter h2 em { font-style: italic; font-weight: 600; }
+    .newsletter p {
+      font-size: .95rem; color: rgba(255,255,255,.8);
+      max-width: 460px; margin: 0 auto 2.5rem;
+      font-weight: 300; line-height: 1.8; position: relative;
+    }
+    .nl-form {
+      display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap;
+      position: relative;
+    }
+    .nl-input {
+      width: 340px; padding: 1rem 1.6rem;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 2px; background: rgba(255,255,255,.12);
+      color: var(--white); font-family: 'Jost', sans-serif;
+      font-size: .9rem; outline: none;
+      backdrop-filter: blur(10px);
+      transition: border-color .25s, background .25s;
+    }
+    .nl-input::placeholder { color: rgba(255,255,255,.55); }
+    .nl-input:focus { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.2); }
+    .nl-btn {
+      padding: 1rem 2rem; border-radius: 2px;
+      background: var(--espresso); color: var(--white);
+      border: none; cursor: none; font-family: 'Jost', sans-serif;
+      font-size: .72rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase;
+      transition: background .25s, transform .25s;
+    }
+    .nl-btn:hover { background: #3a1a10; transform: translateY(-2px); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--espresso); color: rgba(255,255,255,.6);
+      padding: 6rem 5rem 2.5rem;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr;
+      gap: 4rem; margin-bottom: 4rem;
+    }
+    .footer-brand { }
+    .footer-brand .brand-script { font-size: 2.4rem; }
+    .footer-brand p {
+      font-size: .85rem; line-height: 1.85; max-width: 260px;
+      margin-top: 1.2rem; font-weight: 300;
+    }
+    .footer-socials { display: flex; gap: .7rem; margin-top: 1.8rem; }
+    .social-btn {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      color: rgba(255,255,255,.5);
+      transition: border-color .25s, color .25s, background .25s, transform .25s;
+      cursor: none;
+    }
+    .social-btn svg { width: 17px; height: 17px; fill: currentColor; }
+    .social-btn:hover { border-color: transparent; color: var(--white); transform: translateY(-3px); }
+    .social-btn.fb:hover  { background: #1877F2; border-color: #1877F2; }
+    .social-btn.ig:hover  { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); border-color: #e6683c; }
+
+    .footer-col h4 {
+      font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+      font-weight: 700; color: var(--white); margin-bottom: 1.5rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: .7rem; }
+    .footer-col a {
+      font-size: .85rem; color: rgba(255,255,255,.45);
+      text-decoration: none; font-weight: 300;
+      transition: color .25s;
+    }
+    .footer-col a:hover { color: var(--rose); }
+
+    .footer-hours li {
+      display: flex; justify-content: space-between;
+      font-size: .82rem; padding-bottom: .5rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      margin-bottom: .5rem;
+    }
+    .footer-hours .day { color: rgba(255,255,255,.55); font-weight: 300; }
+    .footer-hours .time { color: rgba(255,255,255,.75); font-weight: 500; }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .75rem; color: rgba(255,255,255,.3);
+    }
+    .footer-bottom a { color: var(--gold); text-decoration: none; transition: color .25s; }
+    .footer-bottom a:hover { color: var(--rose); }
+
+    /* ===== CART TOAST ===== */
+    .toast {
+      position: fixed; bottom: 2.5rem; right: 2.5rem; z-index: 99999;
+      background: var(--espresso); color: var(--white);
+      padding: 1.1rem 1.8rem; border-radius: 3px;
+      font-size: .85rem; font-weight: 400; letter-spacing: .02em;
+      border-left: 3px solid var(--rose);
+      box-shadow: 0 10px 50px rgba(28,15,10,.35);
+      transform: translateY(20px); opacity: 0;
+      transition: all .4s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none; max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast strong { color: var(--gold-lt); display: block; margin-bottom: .2rem; }
+
+    /* ===== SCROLL TOP ===== */
+    .scroll-top {
+      position: fixed; bottom: 2.5rem; left: 2.5rem; z-index: 9999;
+      width: 44px; height: 44px;
+      background: var(--espresso); color: var(--white);
+      border: none; border-radius: 2px;
+      font-size: .9rem; cursor: none;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .3s;
+      opacity: 0; transform: translateY(10px);
+      box-shadow: 0 4px 20px rgba(28,15,10,.3);
+    }
+    .scroll-top.show { opacity: 1; transform: translateY(0); }
+    .scroll-top:hover { background: var(--rose); transform: translateY(-3px); }
+
+    /* ===== SOCIAL FLOAT SIDEBAR ===== */
+    .social-float {
+      position: fixed; right: 0; top: 50%; z-index: 999;
+      transform: translateY(-50%);
+      display: flex; flex-direction: column;
+      border-radius: 4px 0 0 4px;
+      overflow: hidden;
+      box-shadow: -4px 0 30px rgba(28,15,10,.18);
+    }
+    .sf-btn {
+      display: flex; align-items: center; gap: 0;
+      padding: 0; width: 48px; height: 52px;
+      text-decoration: none; cursor: none;
+      transition: width .35s cubic-bezier(.4,0,.2,1);
+      overflow: hidden; white-space: nowrap;
+    }
+    .sf-btn.sf-fb { background: #1877F2; }
+    .sf-btn.sf-ig { background: #E1306C; }
+    .sf-btn:hover { width: 175px; }
+    .sf-icon {
+      width: 48px; height: 52px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sf-icon svg { width: 20px; height: 20px; fill: #fff; }
+    .sf-label {
+      color: #fff; font-size: .7rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding-right: 1rem; flex-shrink: 0;
+      opacity: 0; transition: opacity .15s .15s;
+    }
+    .sf-btn:hover .sf-label { opacity: 1; }
+    .sf-divider { height: 1px; background: rgba(0,0,0,.2); }
+
+    /* ===== SOCIAL BANNER ===== */
+    .social-banner {
+      background: var(--warm);
+      padding: 4rem 5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 2rem; flex-wrap: wrap;
+    }
+    .sb-left { flex: 1; min-width: 260px; }
+    .sb-left h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 600; line-height: 1.2; margin-bottom: .5rem;
+    }
+    .sb-left h3 em { font-style: italic; color: var(--rose); }
+    .sb-left p { font-size: .88rem; color: var(--muted); font-weight: 300; }
+    .sb-right { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .sb-card {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.1rem 1.8rem; border-radius: 3px;
+      text-decoration: none;
+      transition: transform .25s, box-shadow .25s;
+      cursor: none; min-width: 200px;
+    }
+    .sb-card:hover { transform: translateY(-4px); }
+    .sb-card.sb-fb { background: #1877F2; box-shadow: 0 6px 25px rgba(24,119,242,.3); }
+    .sb-card.sb-ig { background: linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); box-shadow: 0 6px 25px rgba(220,39,67,.25); }
+    .sb-card:hover { box-shadow: 0 14px 40px rgba(0,0,0,.2); }
+    .sb-card svg { width: 26px; height: 26px; fill: #fff; flex-shrink: 0; }
+    .sb-handle { color: #fff; font-size: .95rem; font-weight: 700; display: block; }
+    .sb-cta { color: rgba(255,255,255,.75); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+
+    @media (max-width: 768px) {
+      .social-float { display: none; }
+      .social-banner { padding: 3rem 1.5rem; }
+    }
+
+    /* ===== REVEAL ===== */
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1100px) {
+      nav { padding: 1.2rem 2.5rem; }
+      .section { padding: 6rem 2.5rem; }
+      .section-sm { padding: 4rem 2.5rem; }
+      .hero-left { padding: 8rem 3rem 5rem; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .specials-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+      .gallery-section { padding: 6rem 2.5rem; }
+      .newsletter { padding: 5rem 2.5rem; }
+      footer { padding: 5rem 2.5rem 2rem; }
+    }
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; height: auto; }
+      .hero-right { height: 50vw; min-height: 280px; }
+      .hero-right::after { background: linear-gradient(to top, var(--ivory) 0%, transparent 40%); }
+      .hero-left { padding: 7rem 1.5rem 3rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: 1fr 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .gallery-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .g1,.g2,.g3,.g4,.g5 { grid-column: span 1 !important; grid-row: span 1 !important; height: 200px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: .7rem; text-align: center; }
+      .nav-links { display: none; }
+      .section { padding: 5rem 1.5rem; }
+      .gallery-section,.newsletter,footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cur"></div>
+  <div id="cur-ring"></div>
+
+  <!-- ===== NAV ===== -->
+  <nav id="navbar">
+    <a href="#" class="brand">
+      <span class="brand-script">Velvet Crumb</span>
+      <span class="brand-sub">Artisan Dessert Bakery</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#specials">Specials</a></li>
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#order" class="nav-order">Order Now</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Handcrafted since 2018</div>
+      <h1>Where Dessert<br>Becomes <em>Art</em></h1>
+      <p class="hero-desc">Every creation at Velvet Crumb is a labour of love — baked fresh daily with the finest ingredients, and served with the warmth of a neighbourhood bakery.</p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn btn-dark">Explore Our Menu</a>
+        <a href="#about" class="btn btn-outline">Our Story</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">60+</div>
+          <div class="stat-label">Creations</div>
+        </div>
+        <div>
+          <div class="stat-num">15K+</div>
+          <div class="stat-label">Happy Guests</div>
+        </div>
+        <div>
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Avg Rating</div>
+        </div>
+        <div>
+          <div class="stat-num">7</div>
+          <div class="stat-label">Years Baking</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <img
+        src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=900&q=85&auto=format&fit=crop"
+        alt="Stunning layered chocolate cake with berries"
+        loading="eager"
+      />
+      <div class="hero-badge">
+        <strong>Today's Pick</strong>
+        Dark Velvet Layer Cake
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TICKER ===== -->
+  <div class="ticker">
+    <div class="ticker-track" id="ticker">
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Fresh-baked every morning</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Premium Belgian chocolate</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Free delivery over $45</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Gluten-free &amp; vegan options</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Custom celebration cakes</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Seasonal specials weekly</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Gift boxes available</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Fresh-baked every morning</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Premium Belgian chocolate</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Free delivery over $45</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Gluten-free &amp; vegan options</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Custom celebration cakes</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Seasonal specials weekly</div>
+      <div class="ticker-item"><span class="ticker-gem">◆</span> Gift boxes available</div>
+    </div>
+  </div>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about">
+    <div class="about-grid">
+      <div class="about-images reveal">
+        <div class="about-img">
+          <img src="https://images.unsplash.com/photo-1556217477-d325251ece38?w=900&q=85&auto=format&fit=crop" alt="Baker crafting pastry"/>
+          <span class="about-tag">Our Kitchen</span>
+        </div>
+        <div class="about-img">
+          <img src="https://images.unsplash.com/photo-1587668178277-295251f900ce?w=600&q=85&auto=format&fit=crop" alt="Colorful macarons"/>
+          <span class="about-tag">Macarons</span>
+        </div>
+        <div class="about-img">
+          <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=600&q=85&auto=format&fit=crop" alt="Cake decoration"/>
+          <span class="about-tag">Artisan craft</span>
+        </div>
+      </div>
+
+      <div class="about-text reveal">
+        <div class="eyebrow">Our story</div>
+        <h2 class="section-title" style="margin-bottom:1.8rem">
+          Baked with <em>Passion,</em><br>Served with <strong>Soul</strong>
+        </h2>
+        <p>Velvet Crumb was born from a simple obsession — that <strong>every dessert should be an experience</strong>, not just a sweet ending. We started as a home kitchen in 2018, and today we craft over 60 recipes made entirely from scratch each day.</p>
+        <p>From our flaky croissants to our towering celebration cakes, every bite carries the care of people who truly love what they make. We source sustainably, bake honestly, and present beautifully.</p>
+        <div class="about-features">
+          <div class="af-item">
+            <div class="af-icon">🌾</div>
+            <div>
+              <div class="af-label">Locally sourced</div>
+              <div class="af-sub">Farm-fresh ingredients</div>
+            </div>
+          </div>
+          <div class="af-item">
+            <div class="af-icon">🧈</div>
+            <div>
+              <div class="af-label">No preservatives</div>
+              <div class="af-sub">Always baked fresh</div>
+            </div>
+          </div>
+          <div class="af-item">
+            <div class="af-icon">🌿</div>
+            <div>
+              <div class="af-label">Vegan options</div>
+              <div class="af-sub">Plant-based selections</div>
+            </div>
+          </div>
+          <div class="af-item">
+            <div class="af-icon">🏅</div>
+            <div>
+              <div class="af-label">Award-winning</div>
+              <div class="af-sub">City's best bakery 2023</div>
+            </div>
+          </div>
+        </div>
+        <a href="#menu" class="btn btn-dark">Discover Our Creations</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MENU ===== -->
+  <section class="section menu-section" id="menu">
+    <div class="centered reveal">
+      <div class="eyebrow">Our menu</div>
+      <h2 class="section-title">
+        <em>Irresistible</em> Creations<br>Made <strong>Fresh Daily</strong>
+      </h2>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="tab active" onclick="filterCards('all',this)">All Items</button>
+      <button class="tab" onclick="filterCards('cake',this)">Layer Cakes</button>
+      <button class="tab" onclick="filterCards('pastry',this)">Pastries</button>
+      <button class="tab" onclick="filterCards('frozen',this)">Frozen Desserts</button>
+      <button class="tab" onclick="filterCards('chocolate',this)">Chocolate</button>
+      <button class="tab" onclick="filterCards('tart',this)">Tarts & Pies</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+
+      <!-- 1 -->
+      <div class="menu-card reveal" data-cat="cake">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80&auto=format&fit=crop" alt="Chocolate layer cake"/>
+          <span class="card-ribbon ribbon-best">Bestseller</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Layer Cake</div>
+          <div class="card-title">Dark Velvet Layer Cake</div>
+          <div class="card-desc">Rich Belgian chocolate sponge, whipped ganache, and hand-painted cocoa mirror glaze. Our signature creation.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(312)</span>
+              </div>
+              <div class="card-price">$42.00</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Dark Velvet Layer Cake','$42.00')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="menu-card reveal" data-cat="pastry">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1603532648955-039310d9ed75?w=600&q=80&auto=format&fit=crop" alt="Croissants"/>
+          <span class="card-ribbon ribbon-new">New</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Pastry</div>
+          <div class="card-title">Almond Rose Croissant</div>
+          <div class="card-desc">Hand-laminated 72-hour dough filled with rose-infused almond frangipane, topped with toasted flakes and powdered sugar.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(189)</span>
+              </div>
+              <div class="card-price">$6.50</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Almond Rose Croissant','$6.50')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="menu-card reveal" data-cat="tart">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop" alt="Fruit tart"/>
+          <span class="card-ribbon ribbon-seasonal">Seasonal</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Tart</div>
+          <div class="card-title">Summer Berry Tart</div>
+          <div class="card-desc">Buttery pâte sablée shell with vanilla custard cream, topped with fresh seasonal berries and a light apricot glaze.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(147)</span>
+              </div>
+              <div class="card-price">$9.50</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Summer Berry Tart','$9.50')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="menu-card reveal" data-cat="frozen">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=600&q=80&auto=format&fit=crop" alt="Ice cream dessert"/>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Frozen Dessert</div>
+          <div class="card-title">Vanilla Bean Semifreddo</div>
+          <div class="card-desc">Italian-style frozen mousse made with Madagascar vanilla beans, folded with whipped cream and hazelnut praline.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(98)</span>
+              </div>
+              <div class="card-price">$8.00</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Vanilla Bean Semifreddo','$8.00')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="menu-card reveal" data-cat="cake">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&q=80&auto=format&fit=crop" alt="Strawberry cake"/>
+          <span class="card-ribbon ribbon-best">Popular</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Layer Cake</div>
+          <div class="card-title">Strawberry Chantilly</div>
+          <div class="card-desc">Light vanilla génoise layered with Chantilly cream and fresh strawberries, finished with a delicate strawberry compote crown.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(256)</span>
+              </div>
+              <div class="card-price">$38.00</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Strawberry Chantilly','$38.00')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="menu-card reveal" data-cat="chocolate">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&q=80&auto=format&fit=crop" alt="Chocolate dessert"/>
+          <span class="card-ribbon ribbon-new">New</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Chocolate</div>
+          <div class="card-title">Molten Lava Fondant</div>
+          <div class="card-desc">Warm dark chocolate fondant with a flowing centre served with Tahitian vanilla ice cream and candied orange zest.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(204)</span>
+              </div>
+              <div class="card-price">$11.50</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Molten Lava Fondant','$11.50')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="menu-card reveal" data-cat="pastry">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80&auto=format&fit=crop" alt="Macaron selection"/>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Pastry</div>
+          <div class="card-title">French Macaron Collection</div>
+          <div class="card-desc">A box of 9 shell macarons in seasonal flavours — pistachio, passion fruit, raspberry, salted caramel and lavender.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(321)</span>
+              </div>
+              <div class="card-price">$22.00</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Macaron Collection','$22.00')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="menu-card reveal" data-cat="tart">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1542124948-dc391252a940?w=600&q=80&auto=format&fit=crop" alt="Lemon tart"/>
+          <span class="card-ribbon ribbon-seasonal">Seasonal</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Tart</div>
+          <div class="card-title">Classic Lemon Meringue</div>
+          <div class="card-desc">Zingy lemon curd in a crisp pastry shell, crowned with hand-torched Italian meringue peaks. Sweet, sharp, perfect.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(178)</span>
+              </div>
+              <div class="card-price">$8.50</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Lemon Meringue Tart','$8.50')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="menu-card reveal" data-cat="chocolate">
+        <div class="menu-card-img">
+          <img src="https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600&q=80&auto=format&fit=crop" alt="Chocolate truffles"/>
+          <span class="card-ribbon ribbon-best">Must Try</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="card-category">Chocolate</div>
+          <div class="card-title">Velvet Truffle Box</div>
+          <div class="card-desc">Twelve handmade truffles in dark, milk and white chocolate, dusted in cocoa and gold, presented in signature gift packaging.</div>
+          <div class="card-footer">
+            <div>
+              <div class="card-stars">
+                <span>★★★★★</span>
+                <span class="card-rating">(412)</span>
+              </div>
+              <div class="card-price">$28.00</div>
+            </div>
+            <button class="card-add-btn" onclick="addToCart('Velvet Truffle Box','$28.00')">+</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SPECIALS ===== -->
+  <section class="section specials-section" id="specials">
+    <div class="reveal">
+      <div class="eyebrow">Limited time</div>
+      <h2 class="section-title">This Week's <em>Specials</em></h2>
+    </div>
+
+    <div class="specials-grid">
+      <!-- Feature -->
+      <div class="special-feature reveal">
+        <img src="https://images.unsplash.com/photo-1562440499-64c9a111f713?w=800&q=85&auto=format&fit=crop" alt="Special celebration cake"/>
+        <div class="special-feature-overlay">
+          <span class="sf-tag">★ Chef's Special</span>
+          <div class="sf-title">Caramel Espresso<br>Celebration Cake</div>
+          <div class="sf-desc">Six layers of espresso-soaked sponge, salted caramel buttercream, and dark chocolate shards. Serves 12–16 guests.</div>
+          <div class="sf-price">
+            <span class="sf-price-new">$68.00</span>
+            <span class="sf-price-old">$95.00</span>
+            <span class="sf-save">Save 28%</span>
+          </div>
+          <a href="#order" class="btn btn-gold">Order This Cake</a>
+        </div>
+      </div>
+
+      <!-- Stack -->
+      <div class="special-stack">
+        <div class="special-item reveal">
+          <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300&q=80&auto=format&fit=crop" alt="Tart special"/>
+          <div class="special-item-body">
+            <div class="si-title">Seasonal Fruit Frangipane</div>
+            <div class="si-desc">Plum & almond tart on shortcrust — warm from the oven, served with clotted cream.</div>
+            <div class="si-price-row">
+              <span class="si-new">$12.00</span>
+              <span class="si-old">$17.00</span>
+              <span class="sf-save" style="font-size:.58rem;padding:.2rem .6rem">30% off</span>
+            </div>
+          </div>
+        </div>
+        <div class="special-item reveal">
+          <img src="https://images.unsplash.com/photo-1587668178277-295251f900ce?w=300&q=80&auto=format&fit=crop" alt="Macaron special"/>
+          <div class="special-item-body">
+            <div class="si-title">Champagne Macaron Tower</div>
+            <div class="si-desc">24 champagne-infused macarons stacked in a showstopping tower — perfect for celebrations.</div>
+            <div class="si-price-row">
+              <span class="si-new">$45.00</span>
+              <span class="si-old">$60.00</span>
+              <span class="sf-save" style="font-size:.58rem;padding:.2rem .6rem">25% off</span>
+            </div>
+          </div>
+        </div>
+        <div class="special-item reveal">
+          <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=300&q=80&auto=format&fit=crop" alt="Dessert box special"/>
+          <div class="special-item-body">
+            <div class="si-title">Weekend Dessert Box</div>
+            <div class="si-desc">A curated selection of 8 assorted pastries, mini tarts, and two slices of seasonal cake.</div>
+            <div class="si-price-row">
+              <span class="si-new">$32.00</span>
+              <span class="si-old">$48.00</span>
+              <span class="sf-save" style="font-size:.58rem;padding:.2rem .6rem">33% off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALLERY ===== -->
+  <section class="gallery-section reveal" id="gallery">
+    <div class="gallery-intro">
+      <div class="eyebrow">Gallery</div>
+      <h2 class="section-title">A Visual <em>Feast</em><br>of <strong>Sweet Craft</strong></h2>
+      <p style="margin-top:1.2rem;color:var(--muted);font-size:.9rem;font-weight:300;line-height:1.85">Every plate that leaves our kitchen is a work of art. Here's a glimpse into the beauty we create each day.</p>
+    </div>
+    <div class="gallery-mosaic">
+      <div class="gal-item g1">
+        <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=85&auto=format&fit=crop" alt="Layered cake"/>
+        <div class="gal-label"><span>Signature Cakes</span></div>
+      </div>
+      <div class="gal-item g2">
+        <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80&auto=format&fit=crop" alt="Macarons"/>
+        <div class="gal-label"><span>Macarons</span></div>
+      </div>
+      <div class="gal-item g3">
+        <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&q=80&auto=format&fit=crop" alt="Chocolate"/>
+        <div class="gal-label"><span>Chocolate Art</span></div>
+      </div>
+      <div class="gal-item g4">
+        <img src="https://images.unsplash.com/photo-1603532648955-039310d9ed75?w=600&q=80&auto=format&fit=crop" alt="Croissants"/>
+        <div class="gal-label"><span>Fresh Pastries</span></div>
+      </div>
+      <div class="gal-item g5">
+        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop" alt="Tarts"/>
+        <div class="gal-label"><span>Artisan Tarts</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROCESS ===== -->
+  <section class="section process-section">
+    <div class="centered reveal">
+      <div class="eyebrow">How we bake</div>
+      <h2 class="section-title">Crafted with <em>Care</em> at<br>Every Single Step</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-icon">🌾</div>
+        <div class="step-title">Finest Ingredients</div>
+        <div class="step-desc">We hand-select every ingredient — Belgian couverture chocolate, French butter, and locally grown produce.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">02</div>
+        <div class="step-icon">🧑‍🍳</div>
+        <div class="step-title">Expert Preparation</div>
+        <div class="step-desc">Our pastry chefs prepare each component by hand, from hand-laminating doughs to tempering chocolate.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">03</div>
+        <div class="step-icon">🔥</div>
+        <div class="step-title">Perfect Baking</div>
+        <div class="step-desc">Baked in small batches every morning in our deck ovens, timed to perfection for ideal texture and flavour.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">04</div>
+        <div class="step-icon">🎁</div>
+        <div class="step-title">Elegant Finishing</div>
+        <div class="step-desc">Each creation is hand-finished and beautifully packaged — because presentation is part of the experience.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TESTIMONIALS ===== -->
+  <section class="section testi-section" id="testimonials">
+    <div class="centered reveal">
+      <div class="eyebrow">Reviews</div>
+      <h2 class="section-title">What Our Guests <em>Say</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">The Dark Velvet Layer Cake for my anniversary dinner was absolutely stunning. Every guest stopped eating just to admire it before taking a bite. Truly a work of art.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👩</div>
+          <div>
+            <div class="testi-name">Amelia Thompson</div>
+            <div class="testi-loc">New York, NY</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">I ordered the macaron tower for my daughter's birthday and it was the centrepiece of the entire party. Flavours were unlike anything we'd tasted. Velvet Crumb is exceptional.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👨</div>
+          <div>
+            <div class="testi-name">Marcus Webb</div>
+            <div class="testi-loc">Brooklyn, NY</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">As someone who is gluten-intolerant, I rarely expect to find something truly indulgent. The gluten-free options here are honestly better than most regular desserts I've tried.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👩</div>
+          <div>
+            <div class="testi-name">Priya Menon</div>
+            <div class="testi-loc">Jersey City, NJ</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">The croissants are my Sunday ritual. I wait all week for them. The lamination is perfect — shatteringly crisp outside, cloud-soft inside. Nothing comes close in the city.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👨</div>
+          <div>
+            <div class="testi-name">James Okoro</div>
+            <div class="testi-loc">Manhattan, NY</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">Packaging is gorgeous, flavours are even better. I send Velvet Crumb gift boxes to clients instead of wine. The response is always amazing — it makes a lasting impression.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👩</div>
+          <div>
+            <div class="testi-name">Sophia Laurent</div>
+            <div class="testi-loc">Upper East Side, NY</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars"><span>★★★★★</span></div>
+        <div class="testi-text">We hired Velvet Crumb for our corporate event dessert station. 200 guests, and every single person came to ask who made the desserts. Simply unforgettable. Will book again.</div>
+        <div class="testi-person">
+          <div class="testi-avatar">👨</div>
+          <div>
+            <div class="testi-name">Daniel Park</div>
+            <div class="testi-loc">Midtown, NY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section class="newsletter" id="contact">
+    <h2>Stay in the <em>Sweet Loop</em></h2>
+    <p>Get first access to seasonal menus, limited specials, exclusive recipes, and surprise discounts delivered straight to your inbox.</p>
+    <div class="nl-form">
+      <input type="email" class="nl-input" id="nlEmail" placeholder="your@email.com"/>
+      <button class="nl-btn" onclick="subscribe()">Subscribe</button>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="order">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="brand">
+          <span class="brand-script">Velvet Crumb</span>
+          <span class="brand-sub">Artisan Dessert Bakery</span>
+        </a>
+        <p>Handcrafted desserts baked fresh every morning. Made with the finest ingredients, served with love, remembered forever.</p>
+        <div class="footer-socials">
+          <a href="https://www.facebook.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="social-btn fb" title="Follow us on Facebook">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="social-btn ig" title="Follow us on Instagram">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#menu">Layer Cakes</a></li>
+          <li><a href="#menu">Pastries & Croissants</a></li>
+          <li><a href="#menu">Macarons</a></li>
+          <li><a href="#menu">Tarts & Pies</a></li>
+          <li><a href="#menu">Frozen Desserts</a></li>
+          <li><a href="#menu">Chocolate</a></li>
+          <li><a href="#specials">Today's Specials</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Custom Celebration Cakes</a></li>
+          <li><a href="#">Wedding Dessert Tables</a></li>
+          <li><a href="#">Corporate Catering</a></li>
+          <li><a href="#">Gift Boxes</a></li>
+          <li><a href="#">Baking Classes</a></li>
+          <li><a href="#">Same-Day Delivery</a></li>
+          <li><a href="#">Nationwide Shipping</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Hours</h4>
+        <ul class="footer-hours">
+          <li><span class="day">Mon – Fri</span><span class="time">7am – 8pm</span></li>
+          <li><span class="day">Saturday</span><span class="time">7am – 9pm</span></li>
+          <li><span class="day">Sunday</span><span class="time">9am – 6pm</span></li>
+        </ul>
+        <h4 style="margin-top:1.5rem">Contact</h4>
+        <ul>
+          <li><a href="#">📍 218 Velvet Lane, New York</a></li>
+          <li><a href="#">📞 (212) 555-0172</a></li>
+          <li><a href="#">✉️ hello@velvetcrumb.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2025 Velvet Crumb Artisan Bakery. All rights reserved.</span>
+      <span><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a> · <a href="#">Allergen Info</a></span>
+    </div>
+  </footer>
+
+
+  <!-- Floating social sidebar -->
+  <div class="social-float">
+    <a href="https://www.facebook.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="sf-btn sf-fb" title="Facebook — Velvet Crumb">
+      <span class="sf-icon">
+        <svg viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+      </span>
+      <span class="sf-label">Facebook</span>
+    </a>
+    <div class="sf-divider"></div>
+    <a href="https://www.instagram.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="sf-btn sf-ig" title="Instagram — @velvetcrumb">
+      <span class="sf-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </span>
+      <span class="sf-label">Instagram</span>
+    </a>
+  </div>
+
+  <!-- Social Banner -->
+  <div class="social-banner reveal">
+    <div class="sb-left">
+      <h3>Follow <em>Velvet Crumb</em><br>for Daily Sweet Moments</h3>
+      <p>Behind-the-scenes baking, new arrivals, seasonal drops &amp; exclusive offers — live on our socials every day.</p>
+    </div>
+    <div class="sb-right">
+      <a href="https://www.facebook.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="sb-card sb-fb">
+        <svg viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+        <div>
+          <span class="sb-handle">Velvet Crumb</span>
+          <span class="sb-cta">Like us on Facebook &#8594;</span>
+        </div>
+      </a>
+      <a href="https://www.instagram.com/velvetcrumb" target="_blank" rel="noopener noreferrer" class="sb-card sb-ig">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        <div>
+          <span class="sb-handle">@velvetcrumb</span>
+          <span class="sb-cta">Follow on Instagram &#8594;</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scroll top -->
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script>
+    // Cursor
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('cur-ring');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px';
+      cur.style.top = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 90);
+    });
+    document.querySelectorAll('a,button,.menu-card,.gal-item,.testi-card,.process-step,.special-item,.special-feature').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cur.style.transform = 'translate(-50%,-50%) scale(2.5)';
+        ring.style.transform = 'translate(-50%,-50%) scale(1.6)';
+        ring.style.borderColor = 'var(--rose)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cur.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.borderColor = 'var(--rose)';
+      });
+    });
+
+    // Navbar
+    const nav = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+      document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 500);
+    });
+
+    // Reveal
+    const io = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('in'), i * 60);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Filter
+    function filterCards(cat, btn) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.menu-card').forEach(c => {
+        const show = cat === 'all' || c.dataset.cat === cat;
+        c.style.display = show ? 'flex' : 'none';
+      });
+    }
+
+    // Cart
+    let cartItems = [];
+    function addToCart(name, price) {
+      cartItems.push(name);
+      showToast(`<strong>${name}</strong>Added to your order — ${price} · ${cartItems.length} item${cartItems.length > 1 ? 's' : ''} in cart`);
+    }
+
+    // Subscribe
+    function subscribe() {
+      const val = document.getElementById('nlEmail').value;
+      if (val && val.includes('@')) {
+        showToast('<strong>You\'re subscribed!</strong>Sweet deals and seasonal specials are on their way to your inbox.');
+        document.getElementById('nlEmail').value = '';
+      } else {
+        showToast('<strong>Oops!</strong>Please enter a valid email address.');
+      }
+    }
+
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+    }
+  </script>
+</body>
+</html>
